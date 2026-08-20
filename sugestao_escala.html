@@ -138,6 +138,63 @@
   .tag-ok { background: #E8F5E9; color: var(--bk-green); }
   .tag-alert { background: #FFF3E0; color: var(--bk-orange); }
   .tag-critico { background: #FFEBEE; color: var(--bk-red); }
+  .tag-muito-critico { background: var(--bk-red); color: white; animation: pulseCritical 1.5s ease-in-out infinite; }
+
+  @keyframes pulseCritical {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(214, 35, 0, 0.25); }
+    50% { box-shadow: 0 0 0 7px rgba(214, 35, 0, 0); }
+  }
+
+  .day-btn.very-critical {
+    border-color: var(--bk-red);
+    background: #FFF0ED;
+  }
+
+  .day-btn.very-critical::after {
+    content: 'SOS';
+    color: white;
+    background: var(--bk-red);
+    font-size: 9px;
+    font-weight: 900;
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    padding: 1px 4px;
+    border-radius: 5px;
+  }
+
+  .suggestion-item.suggestion-urgent {
+    grid-column: 1 / -1;
+    background: #FFF4F1;
+    border: 2px solid var(--bk-red);
+    box-shadow: 0 5px 18px rgba(214, 35, 0, 0.12);
+  }
+
+  .suggestion-item.suggestion-urgent .suggestion-icon {
+    background: var(--bk-red);
+  }
+
+  .help-request-btn {
+    margin-top: 10px;
+    padding: 9px 14px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--bk-red);
+    color: white;
+    font-weight: 900;
+    cursor: pointer;
+    transition: 0.2s ease;
+  }
+
+  .help-request-btn:hover {
+    background: var(--bk-brown);
+    transform: translateY(-1px);
+  }
+
+  .help-request-btn:focus-visible {
+    outline: 3px solid var(--bk-yellow);
+    outline-offset: 2px;
+  }
 
   /* RECOMMENDATIONS */
   .recommendations-area {
@@ -351,6 +408,20 @@
     const diasSemana = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
     const diasSemanaAbbr = ["DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SÁB"];
 
+    // Critério para acionar apoio de funcionários de outras lojas:
+    // um turno com déficit de 4 ou mais pessoas, ou déficit combinado de 6 ou mais.
+    const LIMITE_DEFICIT_MUITO_CRITICO_POR_TURNO = 4;
+    const LIMITE_DEFICIT_MUITO_CRITICO_TOTAL = 6;
+
+    function isVeryCriticalSituation(diffL, diffD) {
+        const deficitTotal = Math.max(0, -diffL) + Math.max(0, -diffD);
+        return (
+            diffL <= -LIMITE_DEFICIT_MUITO_CRITICO_POR_TURNO ||
+            diffD <= -LIMITE_DEFICIT_MUITO_CRITICO_POR_TURNO ||
+            deficitTotal >= LIMITE_DEFICIT_MUITO_CRITICO_TOTAL
+        );
+    }
+
     function init() {
         if (!carregarDadosSugestao()) return;
         renderDaySelector();
@@ -376,6 +447,13 @@
             
             if (checkIfCritical(i, nomeSemana, isDomingo)) {
                 btn.classList.add('critical');
+            }
+
+            const stats = calculateStats(i, nomeSemana, isDomingo);
+            const diffL = stats.lunchReal - stats.metaL;
+            const diffD = stats.dinnerReal - stats.metaD;
+            if (isVeryCriticalSituation(diffL, diffD)) {
+                btn.classList.add('very-critical');
             }
 
             container.appendChild(btn);
@@ -475,6 +553,9 @@
         if (diff >= 0) {
             tag.textContent = "Coberto";
             tag.className = "status-tag tag-ok";
+        } else if (diff <= -LIMITE_DEFICIT_MUITO_CRITICO_POR_TURNO) {
+            tag.textContent = "Muito crítico";
+            tag.className = "status-tag tag-muito-critico";
         } else if (diff >= -2) {
             tag.textContent = "Atenção";
             tag.className = "status-tag tag-alert";
@@ -491,6 +572,25 @@
         const suggestions = [];
         const diffL = stats.lunchReal - stats.metaL;
         const diffD = stats.dinnerReal - stats.metaD;
+
+        // 0. APOIO INTERLOJAS: Situação muito crítica, sem prometer envio automático.
+        // O botão gera uma mensagem padronizada para copiar e encaminhar ao gerente regional
+        // ou aos responsáveis pelas lojas próximas.
+        if (isVeryCriticalSituation(diffL, diffD)) {
+            const deficits = [];
+            if (diffL < 0) deficits.push(`almoço: ${Math.abs(diffL)} pessoa(s)`);
+            if (diffD < 0) deficits.push(`janta: ${Math.abs(diffD)} pessoa(s)`);
+            const deficitDescricao = deficits.length > 0 ? deficits.join(' e ') : 'capacidade operacional insuficiente';
+
+            suggestions.unshift({
+                icon: 'SOS',
+                title: 'Solicitar ajuda de funcionários de outras lojas',
+                text: `A situação está <b>muito crítica</b>, com déficit de <b>${deficitDescricao}</b>. Acione o gerente regional e as lojas próximas para verificar quem pode reforçar esta operação.`,
+                urgent: true,
+                action: 'request-help',
+                helpData: { diaNum, nomeSemana, diffL, diffD }
+            });
+        }
 
         // 1. MOVIMENTAÇÃO INTELIGENTE: Se um turno tem excesso e outro tem déficit
         if (diffL > 1 && diffD < 0) {
@@ -601,7 +701,7 @@
         } else {
             suggestions.forEach(s => {
                 const div = document.createElement('div');
-                div.className = 'suggestion-item';
+                div.className = `suggestion-item${s.urgent ? ' suggestion-urgent' : ''}`;
                 div.innerHTML = `
                     <div class="suggestion-icon">${s.icon}</div>
                     <div class="suggestion-text">
@@ -609,8 +709,41 @@
                         <span>${s.text}</span>
                     </div>
                 `;
+
+                if (s.action === 'request-help') {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'help-request-btn';
+                    button.textContent = 'Gerar pedido de ajuda';
+                    button.addEventListener('click', () => solicitarAjudaOutrasLojas(s.helpData));
+                    div.querySelector('.suggestion-text').appendChild(button);
+                }
+
                 list.appendChild(div);
             });
+        }
+    }
+
+    function solicitarAjudaOutrasLojas({ diaNum, nomeSemana, diffL, diffD }) {
+        const deficits = [];
+        if (diffL < 0) deficits.push(`Almoço: déficit de ${Math.abs(diffL)} pessoa(s)`);
+        if (diffD < 0) deficits.push(`Janta: déficit de ${Math.abs(diffD)} pessoa(s)`);
+
+        const pedido = [
+            'PEDIDO URGENTE DE APOIO ENTRE LOJAS',
+            `Data: dia ${diaNum} (${nomeSemana})`,
+            deficits.join(' | '),
+            '',
+            'A operação está muito crítica. Precisamos verificar a disponibilidade de funcionários de outras lojas para reforçar esta unidade.',
+            'Por favor, informar quem pode apoiar, em qual período e por quanto tempo.'
+        ].join('\n');
+
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(pedido)
+                .then(() => alert('Pedido de ajuda copiado. Encaminhe a mensagem ao gerente regional ou às lojas próximas.'))
+                .catch(() => window.prompt('Copie e encaminhe este pedido de ajuda:', pedido));
+        } else {
+            window.prompt('Copie e encaminhe este pedido de ajuda:', pedido);
         }
     }
 
