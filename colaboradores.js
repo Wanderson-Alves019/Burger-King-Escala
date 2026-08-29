@@ -3,9 +3,6 @@
 // ========================================
 
 function obterConfiguracoesMesAtual() {
-    const agora = new Date();
-    agora.setHours(agora.getHours() - 3);
-
     const diasSemana = [
         "domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"
     ];
@@ -15,32 +12,47 @@ function obterConfiguracoesMesAtual() {
         "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"
     ];
 
-    // O próximo mês passa a ser a referência quando restarem 3 dias
-    // ou menos para o fim do mês atual.
-    const ultimoDiaMesAtual = new Date(agora.getFullYear(), agora.getMonth() + 1, 0);
-    const diasRestantes = ultimoDiaMesAtual.getDate() - agora.getDate();
+    // Obtém a data real do Brasil sem depender do fuso horário do navegador/servidor.
+    const partesData = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/Sao_Paulo',
+        year: 'numeric',
+        month: 'numeric',
+        day: 'numeric'
+    }).formatToParts(new Date());
+
+    const dataBrasil = Object.fromEntries(
+        partesData
+            .filter(parte => ['year', 'month', 'day'].includes(parte.type))
+            .map(parte => [parte.type, Number(parte.value)])
+    );
+
+    const anoAtual = dataBrasil.year;
+    const mesAtual = dataBrasil.month - 1;
+    const diaAtual = dataBrasil.day;
+
+    // Usa UTC apenas para calcular o calendário, evitando deslocamentos de fuso.
+    const ultimoDiaMesAtual = new Date(Date.UTC(anoAtual, mesAtual + 1, 0));
+    const diasRestantes = ultimoDiaMesAtual.getUTCDate() - diaAtual;
     const deveUsarProximoMes = diasRestantes <= 3;
 
-    const mesReferencia = deveUsarProximoMes
-        ? new Date(agora.getFullYear(), agora.getMonth() + 1, 1)
-        : new Date(agora.getFullYear(), agora.getMonth(), 1);
-
-    const ano = mesReferencia.getFullYear();
-    const mes = mesReferencia.getMonth();
-    const primeiroDia = new Date(ano, mes, 1);
-    const ultimoDia = new Date(ano, mes + 1, 0);
+    const ano = deveUsarProximoMes
+        ? (mesAtual === 11 ? anoAtual + 1 : anoAtual)
+        : anoAtual;
+    const mes = deveUsarProximoMes ? (mesAtual + 1) % 12 : mesAtual;
+    const primeiroDia = new Date(Date.UTC(ano, mes, 1));
+    const ultimoDia = new Date(Date.UTC(ano, mes + 1, 0));
     const numeroMes = mes + 1;
 
     return {
         ano,
         numeroMes,
         nomeMes: nomesMeses[mes],
-        mesConfig: [1, diasSemana[primeiroDia.getDay()], ultimoDia.getDate()],
-        periodo: `01/${String(numeroMes).padStart(2, '0')}/${ano} a ${String(ultimoDia.getDate()).padStart(2, '0')}/${String(numeroMes).padStart(2, '0')}/${ano}`,
+        mesConfig: [1, diasSemana[primeiroDia.getUTCDay()], ultimoDia.getUTCDate()],
+        periodo: `01/${String(numeroMes).padStart(2, '0')}/${ano} a ${String(ultimoDia.getUTCDate()).padStart(2, '0')}/${String(numeroMes).padStart(2, '0')}/${ano}`,
         primeiroDiaMes: primeiroDia,
         ultimoDiaMes: ultimoDia,
-        totalDias: ultimoDia.getDate(),
-        diaSemanaInicial: diasSemana[primeiroDia.getDay()],
+        totalDias: ultimoDia.getUTCDate(),
+        diaSemanaInicial: diasSemana[primeiroDia.getUTCDay()],
         usandoProximoMes: deveUsarProximoMes,
         diasRestantesMesAtual: diasRestantes
     };
@@ -105,9 +117,10 @@ function gerarPeriodoAutomatico(config) {
 
     const [diaInicial, , ultimoDia] = config;
     const referencia = obterConfiguracoesMesAtual();
-    const fmt = d => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+    const fmt = d => `${String(d.getUTCDate()).padStart(2, '0')}/${String(d.getUTCMonth() + 1).padStart(2, '0')}/${d.getUTCFullYear()}`;
 
-    return `${fmt(new Date(referencia.ano, referencia.numeroMes - 1, diaInicial))} a ${fmt(new Date(referencia.ano, referencia.numeroMes - 1, ultimoDia))}`;
+    return `${fmt(new Date(Date.UTC(referencia.ano, referencia.numeroMes - 1, diaInicial)))}` +
+           ` a ${fmt(new Date(Date.UTC(referencia.ano, referencia.numeroMes - 1, ultimoDia)))}`;
 }
 
 // ========================================
