@@ -345,7 +345,7 @@ function renderMetas() {
     };
 }
   
-    const configMes = msconfig().mesConfig;
+    const configMes = dados.mesConfig || msconfig().mesConfig;
     const diasSemana = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
     const diasSemanaAbbr = ["DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SÁB"];
 
