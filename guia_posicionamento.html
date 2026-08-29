@@ -404,7 +404,7 @@ function msconfig() {
     };
 }
             
-            const configMes = msconfig().mesConfig;
+            const configMes = dados.mesConfig || msconfig().mesConfig;
             document.getElementById('periodo-label').innerText = dados.periodo || "Escala Mensal";
 
             const select = document.getElementById('dia-select');
