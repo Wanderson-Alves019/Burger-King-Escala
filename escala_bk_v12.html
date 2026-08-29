@@ -117,6 +117,30 @@
   .badge-f { background-color: #F5EBDC; color: var(--bk-brown); }
   .badge-ja { background-color: #9C27B0; }
 
+  /* Badge e destaque para feriados */
+  .badge-feriado { background-color: #D8BFD8; color: #32140A; font-size: 9px; }
+  .feriado-trabalhado { background-color: #D8BFD8 !important; color: #32140A !important; }
+  .feriado-col { background-color: #D8BFD8 !important; }
+  thead th.feriado-col { background-color: #D8BFD8 !important; color: #32140A; }
+  tbody td.feriado-col { box-shadow: inset 0 0 0 2px #D8BFD8; }
+  .feriado-nome { display: block; font-size: 8px; line-height: 1.1; font-weight: 700; margin-top: 2px; color: #32140A; }
+  .feriado-legenda { min-width: 160px; }
+  .feriado-legenda .leg-box { width: auto; min-width: 30px; padding: 0 4px; }
+  .holiday-controls { position: relative; display: flex; flex-direction: column; gap: 8px; }
+  .btn-holiday { background-color: #C2185B; color: white; border: none; padding: 9px 14px; border-radius: 25px; font-weight: 700; cursor: pointer; font-family: 'Roboto', sans-serif; font-size: 12px; text-transform: uppercase; box-shadow: 0 3px 10px rgba(0,0,0,0.16); }
+  .btn-holiday:hover { background-color: #9E1649; }
+  .holiday-panel { display: none; position: absolute; right: 0; bottom: calc(100% + 8px); width: 310px; max-height: 420px; overflow-y: auto; background: white; border: 2px solid #C2185B; border-radius: 12px; padding: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.25); color: var(--bk-brown); }
+  .holiday-panel.open { display: block; }
+  .holiday-panel h3 { font-size: 13px; margin-bottom: 5px; color: #C2185B; }
+  .holiday-panel p { font-size: 11px; margin-bottom: 9px; color: #666; }
+  .holiday-day { display: flex; align-items: center; gap: 7px; padding: 5px 2px; border-bottom: 1px solid #f0e2e5; font-size: 12px; }
+  .holiday-day input[type='checkbox'] { accent-color: #C2185B; }
+  .holiday-day input[type='text'] { flex: 1; min-width: 0; padding: 4px 6px; border: 1px solid #ddd; border-radius: 4px; font-size: 11px; }
+  .holiday-day input[type='text']:disabled { background: #f5f5f5; color: #aaa; }
+  .holiday-actions { display: flex; justify-content: flex-end; margin-top: 10px; }
+  .holiday-close { border: none; background: #502314; color: white; border-radius: 5px; padding: 6px 10px; cursor: pointer; font-size: 11px; font-weight: 700; }
+
+
   .total-row { background-color: var(--bk-brown) !important; color: white; font-weight: 900; text-transform: uppercase; position: sticky; bottom: 0; z-index: 10; }
   .total-row td { border-color: #633221; padding: 10px 4px; }
   .total-row td.name-cell { background-color: var(--bk-brown); color: white; }
@@ -219,6 +243,11 @@
     .leg-name { font-size: 7pt !important; }
     .leg-time { font-size: 6pt !important; }
     .shift-badge { font-size: 7pt !important; }
+    .badge-feriado { font-size: 5.5pt !important; }
+    .feriado-nome { font-size: 5pt !important; }
+    .holiday-panel { position: fixed; left: 5%; right: 5%; bottom: 90px; width: 90%; max-height: 55vh; }
+    .holiday-controls { width: 100%; }
+
     .total-row td { font-size: 8pt !important; padding: 5px !important; }
   }
 
@@ -289,15 +318,26 @@
 
 <div class="actions">
   <div class="sort-controls">
-    <span class="sort-label">Organizar por:</span>
-    <select id="sort-select" class="sort-select" onchange="reordenarEscala()">
-      <option value="padrao">Padrão</option>
-      <option value="alfabetica">Ordem Alfabética (A-Z)</option>
-      <option value="turno_mitn">Turnos (Manhã > Interm. > Tarde > Noite)</option>
-      <option value="turno_nmit">Turnos (Noite Primeiro)</option>
-      <option value="ja_primeiro">Jovens Aprendizes Primeiro</option>
-      <option value="folga_domingo">Quem Folga aos Domingos</option>
-    </select>
+    <div>
+      <span class="sort-label">Organizar por:</span>
+      <select id="sort-select" class="sort-select" onchange="reordenarEscala()">
+        <option value="padrao">Padrão</option>
+        <option value="alfabetica">Ordem Alfabética (A-Z)</option>
+        <option value="turno_mitn">Turnos (Manhã > Interm. > Tarde > Noite)</option>
+        <option value="turno_nmit">Turnos (Noite Primeiro)</option>
+        <option value="ja_primeiro">Jovens Aprendizes Primeiro</option>
+        <option value="folga_domingo">Quem Folga aos Domingos</option>
+      </select>
+    </div>
+    <div class="holiday-controls">
+      <button type="button" class="btn-holiday" onclick="abrirSeletorFeriados()">Selecionar feriados</button>
+      <div id="holiday-panel" class="holiday-panel">
+        <h3>Selecionar dias de feriado</h3>
+        <p>Marque os dias e, se quiser, informe o nome do feriado.</p>
+        <div id="holiday-days"></div>
+        <div class="holiday-actions"><button type="button" class="holiday-close" onclick="fecharSeletorFeriados()">Concluir</button></div>
+      </div>
+    </div>
   </div>
   <button class="btn-save btn-print" onclick="window.print()"><span>🖨️</span> IMPRIMIR ESCALA</button>
 </div>
@@ -321,6 +361,7 @@
       <div class="legenda-item"><div class="leg-box badge-de">DE</div><div class="leg-info"><span class="leg-name">DESCANSO EXTRA</span><span class="leg-time">Descanso</span></div></div>
       <div class="legenda-item"><div class="leg-box badge-n">N</div><div class="leg-info"><span class="leg-name">NOITE</span><span class="leg-time">Madrugada</span></div></div>
       <div class="legenda-item"><div class="leg-box badge-ja">J.A.</div><div class="leg-info"><span class="leg-name">JOVEM APRENDIZ</span><span class="leg-time">Aprendiz</span></div></div>
+      <div class="legenda-item feriado-legenda"><div class="leg-box badge-feriado">FER</div><div class="leg-info"><span class="leg-name">FERIADO</span><span class="leg-time">Horas compensadas (x2)</span></div></div>
     </div>
   </div>
 
@@ -342,6 +383,70 @@
 <script>
 let dados = {};
 let originalColaboradores = [];
+
+let feriadosSelecionados = carregarFeriadosSelecionados();
+
+function carregarFeriadosSelecionados() {
+    try {
+        const salvos = JSON.parse(localStorage.getItem('feriadosEscala') || '[]');
+        return Array.isArray(salvos) ? salvos : [];
+    } catch (e) {
+        return [];
+    }
+}
+
+function salvarFeriadosSelecionados() {
+    localStorage.setItem('feriadosEscala', JSON.stringify(feriadosSelecionados));
+}
+
+function obterFeriado(dia) {
+    return feriadosSelecionados.find(feriado => Number(feriado.dia) === Number(dia));
+}
+
+function abrirSeletorFeriados() {
+    const configMes = dados.mesConfig || obterConfiguracoesMesAtual().mesConfig;
+    const totalDias = Number(configMes[2]);
+    const diasSemana = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+    const inicio = diasSemana.findIndex(d => normalizarTexto(d) === normalizarTexto(configMes[1]));
+    const container = document.getElementById('holiday-days');
+    container.innerHTML = '';
+
+    for (let dia = 1; dia <= totalDias; dia++) {
+        const nomeSemana = diasSemana[(inicio + dia - 1 + 7) % 7];
+        const atual = obterFeriado(dia);
+        const linha = document.createElement('label');
+        linha.className = 'holiday-day';
+        linha.innerHTML = `<input type="checkbox" ${atual ? 'checked' : ''} onchange="alternarFeriado(${dia}, this)"><strong>${String(dia).padStart(2, '0')}</strong> ${nomeSemana}<input type="text" placeholder="Nome opcional" value="${atual ? atual.nome || '' : ''}" ${atual ? '' : 'disabled'} oninput="renomearFeriado(${dia}, this.value)">`;
+        container.appendChild(linha);
+    }
+    document.getElementById('holiday-panel').classList.add('open');
+}
+
+function fecharSeletorFeriados() {
+    document.getElementById('holiday-panel').classList.remove('open');
+}
+
+function alternarFeriado(dia, checkbox) {
+    const existente = obterFeriado(dia);
+    if (checkbox.checked && !existente) {
+        feriadosSelecionados.push({ dia, nome: `Feriado - dia ${dia}` });
+    } else if (!checkbox.checked) {
+        feriadosSelecionados = feriadosSelecionados.filter(f => Number(f.dia) !== Number(dia));
+    }
+    salvarFeriadosSelecionados();
+    abrirSeletorFeriados();
+    renderTable();
+}
+
+function renomearFeriado(dia, nome) {
+    const feriado = obterFeriado(dia);
+    if (feriado) {
+        feriado.nome = nome;
+        salvarFeriadosSelecionados();
+        renderTable();
+    }
+}
+
 
 function carregarDadosEscala() {
     let fonte = null;
@@ -522,8 +627,10 @@ function renderTable() {
     headerRow.innerHTML = '<th class="name-col">EQUIPE</th>';
     listaDias.forEach(dia => {
         const th = document.createElement('th');
-        th.className = 'day-col';
+        const feriado = obterFeriado(dia.numero);
+        th.className = `day-col${feriado ? ' feriado-col' : ''}`;
         th.innerHTML = `${dia.numeroStr}<br>${dia.abbr}`;
+        if (feriado) th.title = 'Feriado — Horas compensadas (x2)';
         headerRow.appendChild(th);
     });
 
@@ -555,7 +662,16 @@ function renderTable() {
             else if (folgaFixa && diaSemanaNome === folgaFixa) status = 'FO';
             
             if (status !== 'FO' && status !== 'FE' && status !== 'DE') dailyTotals[index]++;
-            td.innerHTML = getBadge(status, colab.nome);
+            const feriado = obterFeriado(diaNum);
+            const estaTrabalhandoNoFeriado = feriado && status !== 'FO' && status !== 'FE' && status !== 'DE';
+            // O destaque e a cor de feriado aparecem somente para quem trabalha.
+            // Folga normal, folga dominical, férias e descanso extra mantêm suas badges.
+            td.className = estaTrabalhandoNoFeriado ? 'feriado-col' : '';
+            const badge = getBadge(status, colab.nome);
+            td.innerHTML = estaTrabalhandoNoFeriado
+                ? badge.replace('shift-badge ', 'shift-badge feriado-trabalhado ')
+                : badge;
+            if (feriado) td.title = `Feriado — Horas compensadas (x2) — Status: ${status}`;
             tr.appendChild(td);
         });
         tbody.appendChild(tr);
