@@ -648,6 +648,20 @@
         const mesesNomes = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
         const diasSemana = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
 
+        // Mantém o editor sincronizado com a mesma regra usada em colaboradores.js:
+        // quando faltarem 3 dias ou menos para o fim do mês, usa o próximo mês.
+        function obterMesReferenciaEscala() {
+            const agora = new Date();
+            agora.setHours(agora.getHours() - 3);
+
+            const ultimoDiaMesAtual = new Date(agora.getFullYear(), agora.getMonth() + 1, 0);
+            const diasRestantes = ultimoDiaMesAtual.getDate() - agora.getDate();
+
+            return diasRestantes <= 3
+                ? new Date(agora.getFullYear(), agora.getMonth() + 1, 1)
+                : new Date(agora.getFullYear(), agora.getMonth(), 1);
+        }
+
         // Helper para obter o último dia do mês baseado no nome e ano atual
         function obterUltimoDiaMes(nomeMes) {
             if (!nomeMes) return 31;
@@ -936,9 +950,9 @@
             if (!container) return;
             container.innerHTML = '';
 
-            const hoje = new Date();
-            const ano = hoje.getFullYear();
-            const mes = hoje.getMonth();
+            const mesReferencia = obterMesReferenciaEscala();
+            const ano = mesReferencia.getFullYear();
+            const mes = mesReferencia.getMonth();
 
             const ultimoDiaMes = new Date(ano, mes + 1, 0).getDate();
             const domingos = [];
