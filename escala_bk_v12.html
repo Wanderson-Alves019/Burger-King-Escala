@@ -504,7 +504,7 @@ function getBadge(sched, empName) {
 }
 
 function renderTable() {
-    const configMes = obterConfiguracoesMesAtual().mesConfig
+    const configMes = dados.mesConfig || obterConfiguracoesMesAtual().mesConfig
     const diasSemana = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
     const diasSemanaAbbr = ["DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SÁB"];
     
