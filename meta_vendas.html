@@ -356,6 +356,98 @@
     z-index: 1;
   }
 
+  /* BARRAS HORIZONTAIS DE METAS */
+  .goal-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin: 22px 0 28px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .goal-bar-item {
+    background: white;
+    padding: 18px 20px;
+    border-radius: var(--radius-sm);
+    box-shadow: 0 4px 16px rgba(80, 35, 20, 0.08);
+    border-left: 5px solid var(--bk-orange);
+  }
+
+  .goal-bar-item.com-impostos {
+    border-left-color: var(--bk-teal);
+  }
+
+  .goal-bar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 10px;
+  }
+
+  .goal-bar-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--bk-brown);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  .goal-bar-value {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--bk-brown);
+    white-space: nowrap;
+  }
+
+  .goal-bar-track {
+    width: 100%;
+    height: 18px;
+    background: #F0E6D8;
+    border-radius: 999px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .goal-bar-fill {
+    width: 0%;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #F2C94C, #D9A514);
+    transition: width 0.45s ease, background 0.35s ease;
+    position: relative;
+  }
+
+  /* Estado inicial: amarelo; progresso intermediário: laranja; meta batida: verde */
+  .goal-bar-fill.estado-inicial {
+    background: linear-gradient(90deg, #F7D154, #E4B72F);
+  }
+
+  .goal-bar-fill.estado-intermediario {
+    background: linear-gradient(90deg, #FFB000, #F07818);
+  }
+
+  .goal-bar-fill.estado-atingido {
+    background: linear-gradient(90deg, #48B96B, #168447);
+  }
+
+  .goal-bar-fill::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+  }
+
+  .goal-bar-caption {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 7px;
+    color: #9A8B7B;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
   .results-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -563,6 +655,8 @@
     .button-group { display: none !important; }
     .results-section { background: white !important; border: 1px solid #ddd !important; padding: 20px !important; }
     .results-grid { gap: 15px !important; }
+    .goal-bar-item { padding: 15px !important; }
+    .goal-bar-header { align-items: flex-start; flex-direction: column; gap: 4px; }
     .result-card { padding: 15px !important; }
     .result-label { font-size: 9pt !important; }
     .result-value { font-size: 18pt !important; }
@@ -700,32 +794,37 @@
             <!-- RESULTS SECTION -->
             <div class="results-section">
                 <h2>Resultados</h2>
-                <div class="results-grid">
-                    <div class="result-card info">
-                        <div class="result-label">Meta Sem Impostos</div>
-                        <div class="result-value" id="metaSemImpostos">R$ 0,00</div>
+
+                <div class="goal-bars" aria-label="Progresso das metas de vendas">
+                    <div class="goal-bar-item">
+                        <div class="goal-bar-header">
+                            <span class="goal-bar-title">Meta sem impostos</span>
+                            <span class="goal-bar-value" id="barraMetaSemValor">R$ 0,00 / R$ 0,00</span>
+                        </div>
+                        <div class="goal-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Progresso da meta sem impostos">
+                            <div class="goal-bar-fill" id="barraMetaSemFill"></div>
+                        </div>
+                        <div class="goal-bar-caption">
+                            <span id="barraMetaSemPercentual">0% atingido</span>
+                            <span>Vendido até agora</span>
+                        </div>
                     </div>
-                    <div class="result-card info">
-                        <div class="result-label">Meta Com Impostos</div>
-                        <div class="result-value" id="metaComImpostos">R$ 0,00</div>
-                    </div>
-                    <div class="result-card">
-                        <div class="result-label">Já Vendido</div>
-                        <div class="result-value" id="jaVendido">R$ 0,00</div>
-                    </div>
-                    <div class="result-card alert" id="faltaSemCard">
-                        <div class="result-label">Falta (Sem Impostos)</div>
-                        <div class="result-value" id="faltaSemImpostos">R$ 0,00</div>
-                    </div>
-                    <div class="result-card alert" id="faltaComCard">
-                        <div class="result-label">Falta (Com Impostos)</div>
-                        <div class="result-value" id="faltaComImpostos">R$ 0,00</div>
-                    </div>
-                    <div class="result-card success" id="percentualCard">
-                        <div class="result-label">Percentual Atingido</div>
-                        <div class="result-value" id="percentualAtingido">0%</div>
+
+                    <div class="goal-bar-item com-impostos">
+                        <div class="goal-bar-header">
+                            <span class="goal-bar-title">Meta com impostos</span>
+                            <span class="goal-bar-value" id="barraMetaComValor">R$ 0,00 / R$ 0,00</span>
+                        </div>
+                        <div class="goal-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Progresso da meta com impostos">
+                            <div class="goal-bar-fill" id="barraMetaComFill"></div>
+                        </div>
+                        <div class="goal-bar-caption">
+                            <span id="barraMetaComPercentual">0% atingido</span>
+                            <span>Vendido até agora</span>
+                        </div>
                     </div>
                 </div>
+
             </div>
 
             <!-- BUTTONS -->
@@ -779,39 +878,36 @@
             // Percentual atingido
             const percentualAtingido = metaVendas > 0 ? (vendidoVendas / metaVendas) * 100 : 0;
             
-            // Atualizar resultados
-            document.getElementById('metaSemImpostos').textContent = formatarMoeda(metaVendas);
-            document.getElementById('metaComImpostos').textContent = formatarMoeda(metaComImpostos);
-            document.getElementById('jaVendido').textContent = formatarMoeda(vendidoVendas);
-            document.getElementById('faltaSemImpostos').textContent = formatarMoeda(faltaSemImpostos);
-            document.getElementById('faltaComImpostos').textContent = formatarMoeda(faltaComImpostos);
-            document.getElementById('percentualAtingido').textContent = percentualAtingido.toFixed(1) + '%';
+            // Atualizar barras horizontais de progresso
+            const percentualSemImpostos = metaVendas > 0 ? Math.min(100, (vendidoVendas / metaVendas) * 100) : 0;
+            const percentualComImpostos = metaComImpostos > 0 ? Math.min(100, (vendidoVendas / metaComImpostos) * 100) : 0;
+
+            const barraMetaSemFill = document.getElementById('barraMetaSemFill');
+            const barraMetaComFill = document.getElementById('barraMetaComFill');
+
+            barraMetaSemFill.style.width = percentualSemImpostos.toFixed(2) + '%';
+            barraMetaComFill.style.width = percentualComImpostos.toFixed(2) + '%';
+            atualizarEstadoBarra(barraMetaSemFill, percentualSemImpostos);
+            atualizarEstadoBarra(barraMetaComFill, percentualComImpostos);
+            document.getElementById('barraMetaSemValor').textContent = `${formatarMoeda(vendidoVendas)} / ${formatarMoeda(metaVendas)}`;
+            document.getElementById('barraMetaComValor').textContent = `${formatarMoeda(vendidoVendas)} / ${formatarMoeda(metaComImpostos)}`;
+            document.getElementById('barraMetaSemPercentual').textContent = `${percentualSemImpostos.toFixed(1)}% atingido`;
+            document.getElementById('barraMetaComPercentual').textContent = `${percentualComImpostos.toFixed(1)}% atingido`;
+            document.querySelectorAll('.goal-bar-track')[0].setAttribute('aria-valuenow', percentualSemImpostos.toFixed(1));
+            document.querySelectorAll('.goal-bar-track')[1].setAttribute('aria-valuenow', percentualComImpostos.toFixed(1));
+
             
-            // Atualizar cores dos cards
-            const faltaSemCard = document.getElementById('faltaSemCard');
-            const faltaComCard = document.getElementById('faltaComCard');
-            const percentualCard = document.getElementById('percentualCard');
-            
-            faltaSemCard.classList.remove('success', 'alert');
-            faltaComCard.classList.remove('success', 'alert');
-            percentualCard.classList.remove('success', 'alert');
-            
-            if (faltaSemImpostos <= 0) {
-                faltaSemCard.classList.add('success');
+        }
+
+        function atualizarEstadoBarra(barra, percentual) {
+            barra.classList.remove('estado-inicial', 'estado-intermediario', 'estado-atingido');
+
+            if (percentual >= 100) {
+                barra.classList.add('estado-atingido');
+            } else if (percentual >= 50) {
+                barra.classList.add('estado-intermediario');
             } else {
-                faltaSemCard.classList.add('alert');
-            }
-            
-            if (faltaComImpostos <= 0) {
-                faltaComCard.classList.add('success');
-            } else {
-                faltaComCard.classList.add('alert');
-            }
-            
-            if (percentualAtingido >= 100) {
-                percentualCard.classList.add('success');
-            } else if (percentualAtingido >= 75) {
-                percentualCard.classList.add('alert');
+                barra.classList.add('estado-inicial');
             }
         }
 
