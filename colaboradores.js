@@ -3,8 +3,8 @@
 // ========================================
 
 function obterConfiguracoesMesAtual() {
-    const ping = new Date();
-    ping.setHours(ping.getHours() - 3);
+    const agora = new Date();
+    agora.setHours(agora.getHours() - 3);
 
     const diasSemana = [
         "domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"
@@ -15,22 +15,34 @@ function obterConfiguracoesMesAtual() {
         "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"
     ];
 
-    const ano = ping.getFullYear();
-    const mes = ping.getMonth();
+    // O próximo mês passa a ser a referência quando restarem 3 dias
+    // ou menos para o fim do mês atual.
+    const ultimoDiaMesAtual = new Date(agora.getFullYear(), agora.getMonth() + 1, 0);
+    const diasRestantes = ultimoDiaMesAtual.getDate() - agora.getDate();
+    const deveUsarProximoMes = diasRestantes <= 3;
 
+    const mesReferencia = deveUsarProximoMes
+        ? new Date(agora.getFullYear(), agora.getMonth() + 1, 1)
+        : new Date(agora.getFullYear(), agora.getMonth(), 1);
+
+    const ano = mesReferencia.getFullYear();
+    const mes = mesReferencia.getMonth();
     const primeiroDia = new Date(ano, mes, 1);
     const ultimoDia = new Date(ano, mes + 1, 0);
+    const numeroMes = mes + 1;
 
     return {
         ano,
-        numeroMes: mes + 1,
+        numeroMes,
         nomeMes: nomesMeses[mes],
         mesConfig: [1, diasSemana[primeiroDia.getDay()], ultimoDia.getDate()],
-        periodo: `${String(1).padStart(2, '0')}/${String(mes + 1).padStart(2, '0')}/${ano} a ${String(ultimoDia.getDate()).padStart(2, '0')}/${String(mes + 1).padStart(2, '0')}/${ano}`,
+        periodo: `01/${String(numeroMes).padStart(2, '0')}/${ano} a ${String(ultimoDia.getDate()).padStart(2, '0')}/${String(numeroMes).padStart(2, '0')}/${ano}`,
         primeiroDiaMes: primeiroDia,
         ultimoDiaMes: ultimoDia,
         totalDias: ultimoDia.getDate(),
-        diaSemanaInicial: diasSemana[primeiroDia.getDay()]
+        diaSemanaInicial: diasSemana[primeiroDia.getDay()],
+        usandoProximoMes: deveUsarProximoMes,
+        diasRestantesMesAtual: diasRestantes
     };
 }
 
@@ -83,23 +95,19 @@ const historicoFuncionariosMesPadrao = {
 // HELPERS DE DATA
 // ========================================
 function obterNomeMesAtual() {
-    const nomesMeses = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
-    return nomesMeses[new Date().getMonth()];
+    return obterConfiguracoesMesAtual().nomeMes;
 }
 
 function gerarPeriodoAutomatico(config) {
-    const mapaMesParaNumero = { "janeiro": 0, "fevereiro": 1, "março": 2, "abril": 3, "maio": 4, "junho": 5, "julho": 6, "agosto": 7, "setembro": 8, "outubro": 9, "novembro": 10, "dezembro": 11 };
-    const nomeMes = obterNomeMesAtual();
-    const [diaInicial, , ultimoDia] = config;
-    const mesNum = mapaMesParaNumero[nomeMes];
-    const ano = new Date().getFullYear();
+    // Usa o período já calculado pela configuração de referência.
+    // Assim, a transição para o próximo mês permanece consistente.
+    if (config?.periodo) return config.periodo;
 
-    return mesNum !== undefined
-        ? (() => {
-            const fmt = d => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
-            return `${fmt(new Date(ano, mesNum, diaInicial))} a ${fmt(new Date(ano, mesNum, ultimoDia))}`;
-        })()
-        : `${String(diaInicial).padStart(2, '0')}/??/???? a ${String(ultimoDia).padStart(2, '0')}/??/????`;
+    const [diaInicial, , ultimoDia] = config;
+    const referencia = obterConfiguracoesMesAtual();
+    const fmt = d => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+
+    return `${fmt(new Date(referencia.ano, referencia.numeroMes - 1, diaInicial))} a ${fmt(new Date(referencia.ano, referencia.numeroMes - 1, ultimoDia))}`;
 }
 
 // ========================================
@@ -168,7 +176,7 @@ async function criarDadosLojaFirestore() {
     // Criar no mesmo documento utilizado pelo editor_escalas.html.
     const docId = 'dados';
     const colecao = obterColecaoLoja();
-    const periodoGerado = gerarPeriodoAutomatico(mesConfig);
+    const periodoGerado = periodo;
 
     if (!window.firebaseDb) return false;
 
@@ -198,7 +206,7 @@ async function criarDadosLojaFirestore() {
 async function inicializarDadosEscala() {
     const idLoja = obterIdLoja();
     const resultado = await carregarDadosFirebase();
-    const periodoGerado = gerarPeriodoAutomatico(mesConfig);
+    const periodoGerado = periodo;
 
     if (resultado && resultado.origem === 'firebase') {
         // Se os dados vêm do Firebase, vamos extrair os jovens e intermediários dos colaboradores
