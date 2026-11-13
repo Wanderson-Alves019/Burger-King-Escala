@@ -16,11 +16,7 @@
             --bk-green: #007A33;
         }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
             font-family: 'Open Sans', sans-serif;
@@ -50,15 +46,8 @@
             margin-bottom: 30px;
         }
 
-        .logo-group {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-
-        .logo-img {
-            height: 70px;
-        }
+        .logo-group { display: flex; align-items: center; gap: 15px; }
+        .logo-img { height: 70px; }
 
         .title-group h1 {
             font-family: 'Luckiest Guy', cursive;
@@ -86,11 +75,7 @@
             box-shadow: 0 4px 10px rgba(0,0,0,0.05);
         }
 
-        .selector-group {
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-        }
+        .selector-group { display: flex; flex-direction: column; gap: 5px; }
 
         .selector-group label {
             font-weight: 800;
@@ -110,9 +95,7 @@
             min-width: 200px;
         }
 
-        select:focus {
-            border-color: var(--bk-orange);
-        }
+        select:focus { border-color: var(--bk-orange); }
 
         .btn-print {
             background-color: var(--bk-green);
@@ -176,16 +159,12 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 8px;
             font-size: 0.9rem;
         }
 
-        .employee-item:last-child {
-            border-bottom: none;
-        }
-
-        .employee-name {
-            font-weight: 700;
-        }
+        .employee-item:last-child { border-bottom: none; }
+        .employee-name { font-weight: 700; }
 
         .employee-actions {
             display: flex;
@@ -205,10 +184,7 @@
             white-space: nowrap;
         }
 
-        .employee-action:hover {
-            border-color: var(--bk-red);
-        }
-
+        .employee-action:hover { border-color: var(--bk-red); }
         .employee-action.active-absence {
             background: var(--bk-red);
             color: #fff;
@@ -219,12 +195,6 @@
             background: var(--bk-orange);
             color: #fff;
             border-color: var(--bk-orange);
-        }
-
-        @media print {
-            .employee-actions {
-                display: none !important;
-            }
         }
 
         .employee-reason {
@@ -271,11 +241,7 @@
         }
 
         @media print {
-            body {
-                background: white;
-                padding: 0;
-            }
-
+            body { background: white; padding: 0; }
             .container {
                 box-shadow: none;
                 border: none;
@@ -283,85 +249,24 @@
                 width: 100%;
                 padding: 0;
             }
-
-            .selector-section,
-            .btn-voltar-portal {
-                display: none !important;
-            }
-
-            .results-grid {
-                grid-template-columns: repeat(3, 1fr);
-                gap: 10px;
-            }
-
-            .turn-indisponivel {
-                margin-top: 20px;
-                grid-column: span 3;
-            }
-
-            .turn-card {
-                border: 1px solid #ddd;
-            }
+            .selector-section, .btn-voltar-portal { display: none !important; }
+            .employee-actions { display: none !important; }
+            .results-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+            .turn-indisponivel { margin-top: 20px; grid-column: span 3; }
+            .turn-card { border: 1px solid #ddd; }
         }
 
-        /* Responsividade para dispositivos móveis */
         @media screen and (max-width: 768px) {
-            body {
-                padding: 10px;
-            }
-
+            body { padding: 10px; }
             .container {
                 padding: 15px;
                 width: 100%;
                 max-width: 100%;
                 border-radius: 0;
             }
-
-            .header h1 {
-                font-size: 22px;
-            }
-
-            .header-info {
-                flex-direction: column;
-                gap: 10px;
-                align-items: center;
-            }
-
-            table {
-                display: block;
-                overflow-x: auto;
-                white-space: nowrap;
-            }
-
-            th,
-            td {
-                padding: 8px;
-                font-size: 13px;
-            }
-
-            .btn-print {
-                width: 100%;
-                justify-content: center;
-            }
-
-            .actions-bar {
-                flex-direction: column;
-                gap: 10px;
-            }
-
-            .legenda-items {
-                flex-direction: column;
-                gap: 10px;
-            }
-
-            .menu-grid,
-            .grid-container {
-                grid-template-columns: 1fr !important;
-            }
-
-            .card {
-                margin-bottom: 15px;
-            }
+            .btn-print { width: 100%; justify-content: center; }
+            .results-grid { grid-template-columns: 1fr; }
+            .employee-item { flex-wrap: wrap; }
         }
     </style>
 </head>
@@ -386,36 +291,29 @@
         <section class="selector-section">
             <div class="selector-group">
                 <label>Selecione o Dia</label>
-                <select id="dia-select" onchange="atualizarPosicionamento()">
-                    <!-- Dias serão carregados via JS -->
-                </select>
+                <select id="dia-select" onchange="atualizarPosicionamento()"></select>
             </div>
-
             <button class="btn-print" onclick="window.print()">
                 <span>🖨️</span> IMPRIMIR GUIA
             </button>
         </section>
 
         <div class="results-grid">
-            <!-- MANHÃ -->
             <div class="turn-card">
                 <div class="turn-header turn-manha">MANHÃ</div>
                 <ul class="employee-list" id="lista-manha"></ul>
             </div>
 
-            <!-- TARDE -->
             <div class="turn-card">
                 <div class="turn-header turn-tarde">TARDE</div>
                 <ul class="employee-list" id="lista-tarde"></ul>
             </div>
 
-            <!-- NOITE -->
             <div class="turn-card">
                 <div class="turn-header turn-noite">NOITE</div>
                 <ul class="employee-list" id="lista-noite"></ul>
             </div>
 
-            <!-- INDISPONÍVEIS -->
             <div class="turn-card turn-indisponivel-container" style="grid-column: 1 / -1; margin-top: 10px;">
                 <div class="turn-header turn-indisponivel">FUNCIONÁRIOS INDISPONÍVEIS (FOLGA, FÉRIAS, ETC)</div>
                 <ul class="employee-list" id="lista-indisponivel" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px;"></ul>
@@ -428,57 +326,39 @@
     <script type="module" src="colaboradores.js" defer></script>
 
     <script>
-        // Carregamento unificado com fallback
         let dados = {};
 
         function carregarDadosGuia() {
-            // Tentar carregar do window.dadosEscala, preenchido pelo colaboradores.js
             if (window.dadosEscala && window.dadosEscala.dadosCarregados) {
                 dados = JSON.parse(JSON.stringify(window.dadosEscala));
-                console.log('[Guia Posicionamento] Dados carregados de window.dadosEscala:', dados.origemDados);
                 return true;
             }
 
-            // Fallback: tentar localStorage
             const dadosSalvos = localStorage.getItem('escalasData');
             if (dadosSalvos) {
                 try {
                     dados = JSON.parse(dadosSalvos);
                     dados.origemDados = 'localStorage';
-                    console.log('[Guia Posicionamento] Dados carregados de localStorage');
                     return true;
                 } catch (e) {
-                    console.error('[Guia Posicionamento] Erro ao parsear localStorage:', e);
+                    console.error('Erro ao ler escalasData:', e);
                 }
             }
 
-            // Fallback final: usar globais do colaboradores.js
             if (typeof mesConfig !== 'undefined' && typeof colaboradores !== 'undefined') {
                 dados = {
-                    mesConfig: mesConfig,
-                    periodo: periodo,
+                    mesConfig,
+                    periodo,
                     intermediarios: typeof intermediarios !== 'undefined' ? intermediarios : [],
-                    colaboradores: colaboradores,
-                    origemDados: 'padrao'
+                    colaboradores
                 };
-                console.log('[Guia Posicionamento] Usando dados padrão do colaboradores.js');
                 return true;
             }
 
-            console.error('[Guia Posicionamento] Nenhuma fonte de dados disponível');
             return false;
         }
 
-        const diasSemana = [
-            "domingo",
-            "segunda",
-            "terça",
-            "quarta",
-            "quinta",
-            "sexta",
-            "sábado"
-        ];
-
+        const diasSemana = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
         const diasSemanaAbbr = ["DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SÁB"];
 
         function init() {
@@ -487,83 +367,46 @@
                 return;
             }
 
-            function msconfig() {
-                const ping = new Date();
-                ping.setHours(ping.getHours() - 3);
-
-                const diasSemana = [
-                    "domingo",
-                    "segunda",
-                    "terça",
-                    "quarta",
-                    "quinta",
-                    "sexta",
-                    "sábado"
-                ];
-
-                const nomesMeses = [
-                    "janeiro",
-                    "fevereiro",
-                    "março",
-                    "abril",
-                    "maio",
-                    "junho",
-                    "julho",
-                    "agosto",
-                    "setembro",
-                    "outubro",
-                    "novembro",
-                    "dezembro"
-                ];
-
-                const ano = ping.getFullYear();
-                const mes = ping.getMonth();
-                const primeiroDia = new Date(ano, mes, 1);
-                const ultimoDia = new Date(ano, mes + 1, 0);
-
-                return {
-                    ano,
-                    numeroMes: mes + 1,
-                    nomeMes: nomesMeses[mes],
-                    mesConfig: [1, diasSemana[primeiroDia.getDay()], ultimoDia.getDate()],
-                    periodo: `${String(1).padStart(2, '0')}/${String(mes + 1).padStart(2, '0')}/${ano} a ${String(ultimoDia.getDate()).padStart(2, '0')}/${String(mes + 1).padStart(2, '0')}/${ano}`,
-                    primeiroDiaMes: primeiroDia,
-                    ultimoDiaMes: ultimoDia,
-                    totalDias: ultimoDia.getDate(),
-                    diaSemanaInicial: diasSemana[primeiroDia.getDay()]
-                };
-            }
-
-            const configMes = dados.mesConfig || msconfig().mesConfig;
+            const configMes = dados.mesConfig || obterConfigMesAtual().mesConfig;
             document.getElementById('periodo-label').innerText = dados.periodo || "Escala Mensal";
 
             const select = document.getElementById('dia-select');
+            select.innerHTML = '';
+
             const [primeiroDia, diaSemanaInicial, ultimoDia] = configMes;
             const startIndex = diasSemana.indexOf(diaSemanaInicial.toLowerCase());
 
             for (let i = 1; i <= ultimoDia; i++) {
-                const currentDayIndex = (startIndex + (i - 1)) % 7;
+                const currentDayIndex = (startIndex + i - 1) % 7;
                 const opt = document.createElement('option');
                 opt.value = i;
-                opt.text = `${i.toString().padStart(2, '0')} - ${diasSemanaAbbr[currentDayIndex]}`;
+                opt.text = `${String(i).padStart(2, '0')} - ${diasSemanaAbbr[currentDayIndex]}`;
                 select.appendChild(opt);
             }
 
-            // Selecionar dia atual se estiver no intervalo; caso contrário, selecionar dia 1
-            const hoje = new Date().getDate();
-
-            if (hoje <= ultimoDia) {
-                select.value = hoje;
-            } else {
-                select.value = 1;
-            }
-
+            select.value = Math.min(new Date().getDate(), ultimoDia) || 1;
             atualizarPosicionamento();
+        }
+
+        function obterConfigMesAtual() {
+            const agora = new Date();
+            const primeiroDia = new Date(agora.getFullYear(), agora.getMonth(), 1);
+            const ultimoDia = new Date(agora.getFullYear(), agora.getMonth() + 1, 0);
+
+            return {
+                mesConfig: [
+                    1,
+                    diasSemana[primeiroDia.getDay()],
+                    ultimoDia.getDate()
+                ]
+            };
         }
 
         function isIntermediario(nome) {
             if (!dados.intermediarios) return false;
-            return dados.intermediarios.some(i => nome.toUpperCase().includes(i.toUpperCase()));
+            return dados.intermediarios.some(i =>
+                nome.toUpperCase().includes(i.toUpperCase())
+            );
         }
 
         const STORAGE_AUSENCIAS = 'guiaPosicionamentoAusencias';
@@ -577,7 +420,8 @@
         }
 
         function chaveAusencia(dia, nome) {
-            return `${dados.mesConfig ? dados.mesConfig.join('-') : 'mes'}-${dia}-${String(nome).trim().toLocaleLowerCase('pt-BR')}`;
+            const mes = dados.mesConfig ? dados.mesConfig.join('-') : 'mes';
+            return `${mes}-${dia}-${String(nome).trim().toLocaleLowerCase('pt-BR')}`;
         }
 
         function marcarAusencia(dia, nome, tipo) {
@@ -596,27 +440,18 @@
 
         function atualizarPosicionamento() {
             const select = document.getElementById('dia-select');
-            const diaSelecionado = parseInt(select.value);
-            const textoDia = select.options[select.selectedIndex].text;
+            if (!select.value) return;
 
+            const diaSelecionado = parseInt(select.value, 10);
+            const textoDia = select.options[select.selectedIndex].text;
             document.getElementById('dia-escolhido-label').innerText = "DIA: " + textoDia;
 
-            const configMes = dados.mesConfig || [1, "segunda", 30];
-            const [primeiroDia, diaSemanaInicial, ultimoDia] = configMes;
+            const configMes = dados.mesConfig || obterConfigMesAtual().mesConfig;
+            const [primeiroDia, diaSemanaInicial] = configMes;
             const startIndex = diasSemana.indexOf(diaSemanaInicial.toLowerCase());
-            const currentDayIndex = (startIndex + (diaSelecionado - 1)) % 7;
+            const currentDayIndex = (startIndex + diaSelecionado - 1) % 7;
             const diaSemanaNome = diasSemana[currentDayIndex];
             const isDomingo = currentDayIndex === 0;
-
-            const cardsTurno = {
-                manha: document.getElementById('lista-manha').closest('.turn-card'),
-                tarde: document.getElementById('lista-tarde').closest('.turn-card'),
-                noite: document.getElementById('lista-noite').closest('.turn-card')
-            };
-
-            Object.values(cardsTurno).forEach(card => card.style.display = '');
-
-            const marcacoesAusencia = carregarAusencias();
 
             const listas = {
                 manha: document.getElementById('lista-manha'),
@@ -625,14 +460,20 @@
                 indisponivel: document.getElementById('lista-indisponivel')
             };
 
-            // Limpar listas
+            const cardsTurno = {
+                manha: listas.manha.closest('.turn-card'),
+                tarde: listas.tarde.closest('.turn-card'),
+                noite: listas.noite.closest('.turn-card')
+            };
+
             Object.values(listas).forEach(lista => lista.innerHTML = '');
 
             if (!dados.colaboradores) return;
 
+            const marcacoesAusencia = carregarAusencias();
+
             dados.colaboradores.forEach(colab => {
                 let motivoIndisponivel = null;
-
                 const tipoMarcacao = marcacoesAusencia[chaveAusencia(diaSelecionado, colab.nome)];
 
                 if (tipoMarcacao === 'FALTA') {
@@ -641,37 +482,35 @@
                     motivoIndisponivel = 'ATESTADO';
                 }
 
-                // Verificar férias
                 if (!motivoIndisponivel && colab.ferias && colab.ferias.length === 2) {
                     if (diaSelecionado >= colab.ferias[0] && diaSelecionado <= colab.ferias[1]) {
-                        motivoIndisponivel = "FÉRIAS";
+                        motivoIndisponivel = 'FÉRIAS';
                     }
                 }
 
-                // Verificar descanso extra
-                if (!motivoIndisponivel && colab.descansoExtra && colab.descansoExtra.includes(diaSelecionado)) {
-                    motivoIndisponivel = "DESCANSO EXTRA";
+                if (!motivoIndisponivel && colab.descansoExtra &&
+                    colab.descansoExtra.includes(diaSelecionado)) {
+                    motivoIndisponivel = 'DESCANSO EXTRA';
                 }
 
-                // Verificar domingo
-                if (!motivoIndisponivel && isDomingo && colab.domingos && colab.domingos.includes(diaSelecionado)) {
-                    motivoIndisponivel = "FOLGA DOMINGO";
+                if (!motivoIndisponivel && isDomingo && colab.domingos &&
+                    colab.domingos.includes(diaSelecionado)) {
+                    motivoIndisponivel = 'FOLGA DOMINGO';
                 }
 
-                // Verificar folga fixa
                 if (!motivoIndisponivel && colab.folgaFixa) {
                     const folgaFixaNormalizada = colab.folgaFixa
-                        .normalize("NFD")
-                        .replace(/[\u0300-\u036f]/g, "")
+                        .normalize('NFD')
+                        .replace(/[\u0300-\u036f]/g, '')
                         .toLowerCase();
 
                     const diaSemanaNormalizado = diaSemanaNome
-                        .normalize("NFD")
-                        .replace(/[\u0300-\u036f]/g, "")
+                        .normalize('NFD')
+                        .replace(/[\u0300-\u036f]/g, '')
                         .toLowerCase();
 
                     if (folgaFixaNormalizada === diaSemanaNormalizado) {
-                        motivoIndisponivel = "FOLGA FIXA";
+                        motivoIndisponivel = 'FOLGA FIXA';
                     }
                 }
 
@@ -697,72 +536,62 @@
                     reasonSpan.innerText = motivoIndisponivel;
                     li.appendChild(reasonSpan);
                     listas.indisponivel.appendChild(li);
-                } else {
-                    const actions = document.createElement('span');
-                    actions.className = 'employee-actions';
+                    return;
+                }
 
-                    [
-                        ['FALTA', 'Falta', 'active-absence'],
-                        ['ATESTADO', 'Atestado', 'active-medical']
-                    ].forEach(([tipo, texto, activeClass]) => {
-                        const button = document.createElement('button');
-                        button.type = 'button';
-                        button.className = 'employee-action';
-                        button.textContent = texto;
-                        button.title = `${marcacoesAusencia[chaveAusencia(diaSelecionado, colab.nome)] === tipo ? 'Remover' : 'Marcar'} ${texto.toLowerCase()}`;
+                const actions = document.createElement('span');
+                actions.className = 'employee-actions';
 
-                        if (marcacoesAusencia[chaveAusencia(diaSelecionado, colab.nome)] === tipo) {
-                            button.classList.add(activeClass);
-                        }
+                [
+                    ['FALTA', 'Falta', 'active-absence'],
+                    ['ATESTADO', 'Atestado', 'active-medical']
+                ].forEach(([tipo, texto, classeAtiva]) => {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'employee-action';
+                    button.textContent = texto;
 
-                        button.onclick = () => marcarAusencia(diaSelecionado, colab.nome, tipo);
-                        actions.appendChild(button);
-                    });
-
-                    li.appendChild(actions);
-
-                    const hour = parseInt(colab.turno.split(':')[0]);
-                    const inter = isIntermediario(colab.nome);
-
-                    // Manhã: até 12h ou colaborador intermediário
-                    if (hour <= 12 || inter) {
-                        listas.manha.appendChild(li.cloneNode(true));
+                    if (marcacoesAusencia[chaveAusencia(diaSelecionado, colab.nome)] === tipo) {
+                        button.classList.add(classeAtiva);
                     }
 
-                    // Tarde: às 15h ou colaborador intermediário
-                    if (hour === 15 || inter) {
-                        listas.tarde.appendChild(li.cloneNode(true));
-                    }
+                    button.onclick = () => marcarAusencia(diaSelecionado, colab.nome, tipo);
+                    actions.appendChild(button);
+                });
 
-                    // Noite: às 22h ou mais
-                    if (hour >= 22) {
-                        listas.noite.appendChild(li);
-                    }
+                li.appendChild(actions);
+
+                const hora = parseInt(String(colab.turno || '').split(':')[0], 10);
+                const inter = isIntermediario(colab.nome);
+
+                if (hora <= 12 || inter) {
+                    listas.manha.appendChild(li.cloneNode(true));
+                }
+
+                if (hora === 15 || inter) {
+                    listas.tarde.appendChild(li.cloneNode(true));
+                }
+
+                if (hora >= 22) {
+                    listas.noite.appendChild(li);
                 }
             });
 
-            // Esconder turnos sem funcionários disponíveis.
-            ['manha', 'tarde', 'noite'].forEach(key => {
-                cardsTurno[key].style.display =
-                    listas[key].querySelector('.employee-item') ? '' : 'none';
+            ['manha', 'tarde', 'noite'].forEach(turno => {
+                const temFuncionarios = listas[turno].querySelector('.employee-item');
+                cardsTurno[turno].style.display = temFuncionarios ? '' : 'none';
             });
 
-            // Mostrar mensagem quando uma lista estiver vazia.
-            ['manha', 'tarde', 'noite', 'indisponivel'].forEach(key => {
-                if (listas[key].children.length === 0) {
-                    listas[key].innerHTML = '<div class="empty-msg">Nenhum funcionário</div>';
+            ['manha', 'tarde', 'noite', 'indisponivel'].forEach(turno => {
+                if (listas[turno].children.length === 0) {
+                    listas[turno].innerHTML =
+                        '<div class="empty-msg">Nenhum funcionário</div>';
                 }
             });
         }
 
-        window.addEventListener('load', () => {
-            init();
-        });
-
-        // Ouvir o evento caso os dados do Firebase terminem de carregar depois.
-        window.addEventListener('dadosEscalaProntos', () => {
-            init();
-        });
+        window.addEventListener('load', init);
+        window.addEventListener('dadosEscalaProntos', init);
     </script>
 </body>
 </html>
