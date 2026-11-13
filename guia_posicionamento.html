@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Guia de Posicionamento - Burger King</title>
-  <link rel="icon" href="assets/images/LOGO BK.png" type="image/png">
+    <link rel="icon" href="assets/images/LOGO BK.png" type="image/png">
     <style>
         :root {
             --bk-red: #D62300;
@@ -187,6 +187,46 @@
             font-weight: 700;
         }
 
+        .employee-actions {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        .employee-action {
+            border: 1px solid #ccc;
+            background: #fff;
+            color: var(--bk-brown);
+            border-radius: 5px;
+            padding: 4px 7px;
+            font-size: 0.68rem;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .employee-action:hover {
+            border-color: var(--bk-red);
+        }
+
+        .employee-action.active-absence {
+            background: var(--bk-red);
+            color: #fff;
+            border-color: var(--bk-red);
+        }
+
+        .employee-action.active-medical {
+            background: var(--bk-orange);
+            color: #fff;
+            border-color: var(--bk-orange);
+        }
+
+        @media print {
+            .employee-actions {
+                display: none !important;
+            }
+        }
+
         .employee-reason {
             font-size: 0.75rem;
             background: #f0f0f0;
@@ -231,35 +271,101 @@
         }
 
         @media print {
-            body { background: white; padding: 0; }
-            .container { box-shadow: none; border: none; max-width: 100%; width: 100%; padding: 0; }
-            .selector-section, .btn-voltar-portal { display: none !important; }
-            .results-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
-            .turn-indisponivel { margin-top: 20px; grid-column: span 3; }
-            .turn-card { border: 1px solid #ddd; }
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .container {
+                box-shadow: none;
+                border: none;
+                max-width: 100%;
+                width: 100%;
+                padding: 0;
+            }
+
+            .selector-section,
+            .btn-voltar-portal {
+                display: none !important;
+            }
+
+            .results-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 10px;
+            }
+
+            .turn-indisponivel {
+                margin-top: 20px;
+                grid-column: span 3;
+            }
+
+            .turn-card {
+                border: 1px solid #ddd;
+            }
         }
-    
-    /* Responsividade para Dispositivos Móveis */
-    @media screen and (max-width: 768px) {
-        body { padding: 10px; }
-        .container { padding: 15px; width: 100%; max-width: 100%; border-radius: 0; }
-        .header h1 { font-size: 22px; }
-        .header-info { flex-direction: column; gap: 10px; align-items: center; }
-        table { display: block; overflow-x: auto; white-space: nowrap; }
-        th, td { padding: 8px; font-size: 13px; }
-        .btn-print { width: 100%; justify-content: center; }
-        .actions-bar { flex-direction: column; gap: 10px; }
-        .legenda-items { flex-direction: column; gap: 10px; }
-        
-        /* Ajustes específicos para menus e grids se existirem */
-        .menu-grid, .grid-container { grid-template-columns: 1fr !important; }
-        .card { margin-bottom: 15px; }
-    }
-    
+
+        /* Responsividade para dispositivos móveis */
+        @media screen and (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 15px;
+                width: 100%;
+                max-width: 100%;
+                border-radius: 0;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .header-info {
+                flex-direction: column;
+                gap: 10px;
+                align-items: center;
+            }
+
+            table {
+                display: block;
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+
+            th,
+            td {
+                padding: 8px;
+                font-size: 13px;
+            }
+
+            .btn-print {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .actions-bar {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .legenda-items {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .menu-grid,
+            .grid-container {
+                grid-template-columns: 1fr !important;
+            }
+
+            .card {
+                margin-bottom: 15px;
+            }
+        }
     </style>
 </head>
 <body>
-
     <a href="gestao_escala.html" class="btn-voltar-portal">
         <img src="assets/images/LOGO BK.png" alt="BK" style="height: 20px;">
         <span>VOLTAR AO PORTAL</span>
@@ -284,6 +390,7 @@
                     <!-- Dias serão carregados via JS -->
                 </select>
             </div>
+
             <button class="btn-print" onclick="window.print()">
                 <span>🖨️</span> IMPRIMIR GUIA
             </button>
@@ -319,20 +426,19 @@
     <script type="module" src="firebase-config.js"></script>
     <script src="auth-manager.js"></script>
     <script type="module" src="colaboradores.js" defer></script>
+
     <script>
-        // ========================================
-        // CARREGAMENTO UNIFICADO COM FALLBACK
-        // ========================================
+        // Carregamento unificado com fallback
         let dados = {};
 
         function carregarDadosGuia() {
-            // Tentar carregar do window.dadosEscala (preenchido pelo colaboradores.js)
+            // Tentar carregar do window.dadosEscala, preenchido pelo colaboradores.js
             if (window.dadosEscala && window.dadosEscala.dadosCarregados) {
                 dados = JSON.parse(JSON.stringify(window.dadosEscala));
                 console.log('[Guia Posicionamento] Dados carregados de window.dadosEscala:', dados.origemDados);
                 return true;
             }
-            
+
             // Fallback: tentar localStorage
             const dadosSalvos = localStorage.getItem('escalasData');
             if (dadosSalvos) {
@@ -345,7 +451,7 @@
                     console.error('[Guia Posicionamento] Erro ao parsear localStorage:', e);
                 }
             }
-            
+
             // Fallback final: usar globais do colaboradores.js
             if (typeof mesConfig !== 'undefined' && typeof colaboradores !== 'undefined') {
                 dados = {
@@ -358,12 +464,21 @@
                 console.log('[Guia Posicionamento] Usando dados padrão do colaboradores.js');
                 return true;
             }
-            
+
             console.error('[Guia Posicionamento] Nenhuma fonte de dados disponível');
             return false;
         }
 
-        const diasSemana = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+        const diasSemana = [
+            "domingo",
+            "segunda",
+            "terça",
+            "quarta",
+            "quinta",
+            "sexta",
+            "sábado"
+        ];
+
         const diasSemanaAbbr = ["DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SÁB"];
 
         function init() {
@@ -372,38 +487,53 @@
                 return;
             }
 
-function msconfig() {
-    const ping = new Date();
-    ping.setHours(ping.getHours() - 3);
+            function msconfig() {
+                const ping = new Date();
+                ping.setHours(ping.getHours() - 3);
 
-    const diasSemana = [
-        "domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"
-    ];
+                const diasSemana = [
+                    "domingo",
+                    "segunda",
+                    "terça",
+                    "quarta",
+                    "quinta",
+                    "sexta",
+                    "sábado"
+                ];
 
-    const nomesMeses = [
-        "janeiro", "fevereiro", "março", "abril", "maio", "junho",
-        "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"
-    ];
+                const nomesMeses = [
+                    "janeiro",
+                    "fevereiro",
+                    "março",
+                    "abril",
+                    "maio",
+                    "junho",
+                    "julho",
+                    "agosto",
+                    "setembro",
+                    "outubro",
+                    "novembro",
+                    "dezembro"
+                ];
 
-    const ano = ping.getFullYear();
-    const mes = ping.getMonth();
+                const ano = ping.getFullYear();
+                const mes = ping.getMonth();
+                const primeiroDia = new Date(ano, mes, 1);
+                const ultimoDia = new Date(ano, mes + 1, 0);
 
-    const primeiroDia = new Date(ano, mes, 1);
-    const ultimoDia = new Date(ano, mes + 1, 0);
+                return {
+                    ano,
+                    numeroMes: mes + 1,
+                    nomeMes: nomesMeses[mes],
+                    mesConfig: [1, diasSemana[primeiroDia.getDay()], ultimoDia.getDate()],
+                    periodo: `${String(1).padStart(2, '0')}/${String(mes + 1).padStart(2, '0')}/${ano} a ${String(ultimoDia.getDate()).padStart(2, '0')}/${String(mes + 1).padStart(2, '0')}/${ano}`,
+                    primeiroDiaMes: primeiroDia,
+                    ultimoDiaMes: ultimoDia,
+                    totalDias: ultimoDia.getDate(),
+                    diaSemanaInicial: diasSemana[primeiroDia.getDay()]
+                };
+            }
 
-    return {
-        ano,
-        numeroMes: mes + 1,
-        nomeMes: nomesMeses[mes],
-        mesConfig: [1, diasSemana[primeiroDia.getDay()], ultimoDia.getDate()],
-        periodo: `${String(1).padStart(2, '0')}/${String(mes + 1).padStart(2, '0')}/${ano} a ${String(ultimoDia.getDate()).padStart(2, '0')}/${String(mes + 1).padStart(2, '0')}/${ano}`,
-        primeiroDiaMes: primeiroDia,
-        ultimoDiaMes: ultimoDia,
-        totalDias: ultimoDia.getDate(),
-        diaSemanaInicial: diasSemana[primeiroDia.getDay()]
-    };
-}
-            
             const configMes = dados.mesConfig || msconfig().mesConfig;
             document.getElementById('periodo-label').innerText = dados.periodo || "Escala Mensal";
 
@@ -419,8 +549,9 @@ function msconfig() {
                 select.appendChild(opt);
             }
 
-            // Selecionar dia atual se estiver no range, senão dia 1
+            // Selecionar dia atual se estiver no intervalo; caso contrário, selecionar dia 1
             const hoje = new Date().getDate();
+
             if (hoje <= ultimoDia) {
                 select.value = hoje;
             } else {
@@ -435,10 +566,39 @@ function msconfig() {
             return dados.intermediarios.some(i => nome.toUpperCase().includes(i.toUpperCase()));
         }
 
+        const STORAGE_AUSENCIAS = 'guiaPosicionamentoAusencias';
+
+        function carregarAusencias() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_AUSENCIAS) || '{}');
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function chaveAusencia(dia, nome) {
+            return `${dados.mesConfig ? dados.mesConfig.join('-') : 'mes'}-${dia}-${String(nome).trim().toLocaleLowerCase('pt-BR')}`;
+        }
+
+        function marcarAusencia(dia, nome, tipo) {
+            const marcacoes = carregarAusencias();
+            const chave = chaveAusencia(dia, nome);
+
+            if (marcacoes[chave] === tipo) {
+                delete marcacoes[chave];
+            } else {
+                marcacoes[chave] = tipo;
+            }
+
+            localStorage.setItem(STORAGE_AUSENCIAS, JSON.stringify(marcacoes));
+            atualizarPosicionamento();
+        }
+
         function atualizarPosicionamento() {
             const select = document.getElementById('dia-select');
             const diaSelecionado = parseInt(select.value);
             const textoDia = select.options[select.selectedIndex].text;
+
             document.getElementById('dia-escolhido-label').innerText = "DIA: " + textoDia;
 
             const configMes = dados.mesConfig || [1, "segunda", 30];
@@ -448,6 +608,16 @@ function msconfig() {
             const diaSemanaNome = diasSemana[currentDayIndex];
             const isDomingo = currentDayIndex === 0;
 
+            const cardsTurno = {
+                manha: document.getElementById('lista-manha').closest('.turn-card'),
+                tarde: document.getElementById('lista-tarde').closest('.turn-card'),
+                noite: document.getElementById('lista-noite').closest('.turn-card')
+            };
+
+            Object.values(cardsTurno).forEach(card => card.style.display = '');
+
+            const marcacoesAusencia = carregarAusencias();
+
             const listas = {
                 manha: document.getElementById('lista-manha'),
                 tarde: document.getElementById('lista-tarde'),
@@ -456,34 +626,50 @@ function msconfig() {
             };
 
             // Limpar listas
-            Object.values(listas).forEach(l => l.innerHTML = '');
+            Object.values(listas).forEach(lista => lista.innerHTML = '');
 
             if (!dados.colaboradores) return;
 
             dados.colaboradores.forEach(colab => {
                 let motivoIndisponivel = null;
 
-                // Verificar Férias
-                if (colab.ferias && colab.ferias.length === 2) {
+                const tipoMarcacao = marcacoesAusencia[chaveAusencia(diaSelecionado, colab.nome)];
+
+                if (tipoMarcacao === 'FALTA') {
+                    motivoIndisponivel = 'FALTA';
+                } else if (tipoMarcacao === 'ATESTADO') {
+                    motivoIndisponivel = 'ATESTADO';
+                }
+
+                // Verificar férias
+                if (!motivoIndisponivel && colab.ferias && colab.ferias.length === 2) {
                     if (diaSelecionado >= colab.ferias[0] && diaSelecionado <= colab.ferias[1]) {
                         motivoIndisponivel = "FÉRIAS";
                     }
                 }
 
-                // Verificar Descanso Extra
+                // Verificar descanso extra
                 if (!motivoIndisponivel && colab.descansoExtra && colab.descansoExtra.includes(diaSelecionado)) {
                     motivoIndisponivel = "DESCANSO EXTRA";
                 }
 
-                // Verificar Domingo
+                // Verificar domingo
                 if (!motivoIndisponivel && isDomingo && colab.domingos && colab.domingos.includes(diaSelecionado)) {
                     motivoIndisponivel = "FOLGA DOMINGO";
                 }
 
-                // Verificar Folga Fixa
+                // Verificar folga fixa
                 if (!motivoIndisponivel && colab.folgaFixa) {
-                    const folgaFixaNormalizada = colab.folgaFixa.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-                    const diaSemanaNormalizado = diaSemanaNome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+                    const folgaFixaNormalizada = colab.folgaFixa
+                        .normalize("NFD")
+                        .replace(/[\u0300-\u036f]/g, "")
+                        .toLowerCase();
+
+                    const diaSemanaNormalizado = diaSemanaNome
+                        .normalize("NFD")
+                        .replace(/[\u0300-\u036f]/g, "")
+                        .toLowerCase();
+
                     if (folgaFixaNormalizada === diaSemanaNormalizado) {
                         motivoIndisponivel = "FOLGA FIXA";
                     }
@@ -491,18 +677,18 @@ function msconfig() {
 
                 const li = document.createElement('li');
                 li.className = 'employee-item';
-                
+
                 const nameSpan = document.createElement('span');
                 nameSpan.className = 'employee-name';
                 nameSpan.innerText = colab.nome;
-                
+
                 if (isIntermediario(colab.nome)) {
                     const badge = document.createElement('span');
                     badge.className = 'badge-inter';
                     badge.innerText = 'INTER';
                     nameSpan.appendChild(badge);
                 }
-                
+
                 li.appendChild(nameSpan);
 
                 if (motivoIndisponivel) {
@@ -512,29 +698,56 @@ function msconfig() {
                     li.appendChild(reasonSpan);
                     listas.indisponivel.appendChild(li);
                 } else {
+                    const actions = document.createElement('span');
+                    actions.className = 'employee-actions';
+
+                    [
+                        ['FALTA', 'Falta', 'active-absence'],
+                        ['ATESTADO', 'Atestado', 'active-medical']
+                    ].forEach(([tipo, texto, activeClass]) => {
+                        const button = document.createElement('button');
+                        button.type = 'button';
+                        button.className = 'employee-action';
+                        button.textContent = texto;
+                        button.title = `${marcacoesAusencia[chaveAusencia(diaSelecionado, colab.nome)] === tipo ? 'Remover' : 'Marcar'} ${texto.toLowerCase()}`;
+
+                        if (marcacoesAusencia[chaveAusencia(diaSelecionado, colab.nome)] === tipo) {
+                            button.classList.add(activeClass);
+                        }
+
+                        button.onclick = () => marcarAusencia(diaSelecionado, colab.nome, tipo);
+                        actions.appendChild(button);
+                    });
+
+                    li.appendChild(actions);
+
                     const hour = parseInt(colab.turno.split(':')[0]);
                     const inter = isIntermediario(colab.nome);
 
-                    // Manhã (até 12h ou intermediário)
+                    // Manhã: até 12h ou colaborador intermediário
                     if (hour <= 12 || inter) {
-                        const liClone = li.cloneNode(true);
-                        listas.manha.appendChild(liClone);
-                    }
-                    
-                    // Tarde (15h ou intermediário)
-                    if (hour === 15 || inter) {
-                        const liClone = li.cloneNode(true);
-                        listas.tarde.appendChild(liClone);
+                        listas.manha.appendChild(li.cloneNode(true));
                     }
 
-                    // Noite (22h)
+                    // Tarde: às 15h ou colaborador intermediário
+                    if (hour === 15 || inter) {
+                        listas.tarde.appendChild(li.cloneNode(true));
+                    }
+
+                    // Noite: às 22h ou mais
                     if (hour >= 22) {
                         listas.noite.appendChild(li);
                     }
                 }
             });
 
-            // Verificar se as listas estão vazias
+            // Esconder turnos sem funcionários disponíveis.
+            ['manha', 'tarde', 'noite'].forEach(key => {
+                cardsTurno[key].style.display =
+                    listas[key].querySelector('.employee-item') ? '' : 'none';
+            });
+
+            // Mostrar mensagem quando uma lista estiver vazia.
             ['manha', 'tarde', 'noite', 'indisponivel'].forEach(key => {
                 if (listas[key].children.length === 0) {
                     listas[key].innerHTML = '<div class="empty-msg">Nenhum funcionário</div>';
@@ -546,7 +759,7 @@ function msconfig() {
             init();
         });
 
-        // Também ouvir o evento de dados prontos (caso o Firebase termine depois do load)
+        // Ouvir o evento caso os dados do Firebase terminem de carregar depois.
         window.addEventListener('dadosEscalaProntos', () => {
             init();
         });
