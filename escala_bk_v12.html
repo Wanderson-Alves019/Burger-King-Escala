@@ -660,11 +660,11 @@ function renderTable() {
             const ferias = intervaloValido(colab.ferias);
             const descansoExtra = listaDeDias(colab.descansoExtra);
             const domingos = listaDeDias(colab.domingos);
-            const folgaFixa = normalizarTexto(colab.folgaFixa || colab.folga).substring(0, 3);
+            const folgasDoMes = listaDeDias(colab.folgas);
             if (ferias && diaNum >= ferias[0] && diaNum <= ferias[1]) status = 'FE';
             else if (descansoExtra.includes(diaNum)) status = 'DE';
             else if (dia.isDomingo && domingos.includes(diaNum)) status = 'FO';
-            else if (folgaFixa && diaSemanaNome === folgaFixa) status = 'FO';
+            else if (folgasDoMes.includes(diaNum)) status = 'FO';
             
             if (status !== 'FO' && status !== 'FE' && status !== 'DE') dailyTotals[index]++;
             const feriado = obterFeriado(diaNum);
