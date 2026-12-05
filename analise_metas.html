@@ -437,6 +437,7 @@ function initDashboard() {
         return;
     }
   function msconfig() {
+    if (typeof window.obterConfiguracoesMesAtual === 'function') return window.obterConfiguracoesMesAtual();
     const ping = new Date();
     ping.setHours(ping.getHours() - 3);
 
@@ -527,7 +528,7 @@ function initDashboard() {
         if (colab.ferias && diaNum >= colab.ferias[0] && diaNum <= colab.ferias[1]) estaTrabalhando = false;
         else if (colab.descansoExtra && colab.descansoExtra.includes(diaNum)) estaTrabalhando = false;
         else if (dia.isDomingo && colab.domingos && colab.domingos.includes(diaNum)) estaTrabalhando = false;
-        else if (colab.folgaFixa && diaSemanaNome === colab.folgaFixa.normalize("NFD").replace(/[\u0300-\u036f]/g, "").substring(0, 3).toLowerCase()) estaTrabalhando = false;
+        else if (Array.isArray(colab.folgas) && colab.folgas.map(Number).includes(diaNum)) estaTrabalhando = false;
 
         if (estaTrabalhando) {
           const hour = parseInt(colab.turno.split(':')[0]);
