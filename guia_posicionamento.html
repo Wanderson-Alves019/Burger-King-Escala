@@ -373,6 +373,7 @@
             }
 
 function msconfig() {
+    if (typeof window.obterConfiguracoesMesAtual === 'function') return window.obterConfiguracoesMesAtual();
     const ping = new Date();
     ping.setHours(ping.getHours() - 3);
 
@@ -409,7 +410,10 @@ function msconfig() {
 
             const select = document.getElementById('dia-select');
             const [primeiroDia, diaSemanaInicial, ultimoDia] = configMes;
-            const startIndex = diasSemana.indexOf(diaSemanaInicial.toLowerCase());
+            const startIndexEncontrado = diasSemana.indexOf(diaSemanaInicial.toLowerCase());
+            const startIndex = startIndexEncontrado >= 0 ? startIndexEncontrado : 0;
+            // init() pode rodar no load e novamente no evento do Firebase; sempre reconstruir o seletor.
+            select.replaceChildren();
 
             for (let i = 1; i <= ultimoDia; i++) {
                 const currentDayIndex = (startIndex + (i - 1)) % 7;
@@ -419,13 +423,12 @@ function msconfig() {
                 select.appendChild(opt);
             }
 
-            // Selecionar dia atual se estiver no range, senão dia 1
-            const hoje = new Date().getDate();
-            if (hoje <= ultimoDia) {
-                select.value = hoje;
-            } else {
-                select.value = 1;
-            }
+            // Só selecionar o dia atual quando a referência do calendário for o mês corrente.
+            const partesBrasil = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(new Date());
+            const dataBrasil = Object.fromEntries(partesBrasil.filter(p => ['year', 'month', 'day'].includes(p.type)).map(p => [p.type, Number(p.value)]));
+            const periodoInicio = String(dados.periodo || '').match(/^(?:\d{1,2})\/(\d{1,2})\/(\d{4})/);
+            const mesmoMesReferencia = periodoInicio && Number(periodoInicio[1]) === dataBrasil.month && Number(periodoInicio[2]) === dataBrasil.year;
+            select.value = mesmoMesReferencia && dataBrasil.day <= ultimoDia ? String(dataBrasil.day) : '1';
 
             atualizarPosicionamento();
         }
@@ -480,13 +483,9 @@ function msconfig() {
                     motivoIndisponivel = "FOLGA DOMINGO";
                 }
 
-                // Verificar Folga Fixa
-                if (!motivoIndisponivel && colab.folgaFixa) {
-                    const folgaFixaNormalizada = colab.folgaFixa.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-                    const diaSemanaNormalizado = diaSemanaNome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-                    if (folgaFixaNormalizada === diaSemanaNormalizado) {
-                        motivoIndisponivel = "FOLGA FIXA";
-                    }
+                // Folga marcada para este dia específico do mês.
+                if (!motivoIndisponivel && Array.isArray(colab.folgas) && colab.folgas.map(Number).includes(diaSelecionado)) {
+                    motivoIndisponivel = "FOLGA";
                 }
 
                 const li = document.createElement('li');
