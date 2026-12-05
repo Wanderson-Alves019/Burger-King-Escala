@@ -461,7 +461,7 @@
             if (colab.ferias && diaNum >= colab.ferias[0] && diaNum <= colab.ferias[1]) estaTrabalhando = false;
             else if (colab.descansoExtra && colab.descansoExtra.includes(diaNum)) estaTrabalhando = false;
             else if (isDomingo && colab.domingos && colab.domingos.includes(diaNum)) estaTrabalhando = false;
-            else if (colab.folgaFixa && diaSemanaAbbrLower === colab.folgaFixa.normalize("NFD").replace(/[\u0300-\u036f]/g, "").substring(0, 3).toLowerCase()) estaTrabalhando = false;
+            else if (Array.isArray(colab.folgas) && colab.folgas.map(Number).includes(diaNum)) estaTrabalhando = false;
 
             if (estaTrabalhando) {
                 const isJA = dados.jovensAprendizes && dados.jovensAprendizes.some(ja => colab.nome.includes(ja));
@@ -628,15 +628,14 @@
         // 4. ACIONAMENTO DE FOLGA: Caso crítico demais
         if (diffL < -2 || diffD < -2) {
             const quemFolga = dados.colaboradores.filter(c => {
-                const diaSemanaAbbrLower = diasSemanaAbbr[diasSemana.indexOf(nomeSemana)].toLowerCase();
-                return c.folgaFixa && diaSemanaAbbrLower === c.folgaFixa.normalize("NFD").replace(/[\u0300-\u036f]/g, "").substring(0, 3).toLowerCase();
+                return Array.isArray(c.folgas) && c.folgas.map(Number).includes(diaNum);
             });
             
             if (quemFolga.length > 0) {
                 suggestions.push({
                     icon: '📞',
                     title: `Acionamento de Folga`,
-                    text: `O dia está muito crítico. Considere verificar a disponibilidade de <b>${quemFolga[0].nome}</b> (que está de folga fixa) para uma dobra remunerada.`
+                    text: `O dia está muito crítico. Considere verificar a disponibilidade de <b>${quemFolga[0].nome}</b> (que está de folga neste dia) para uma dobra remunerada.`
                 });
             }
         }
