@@ -425,7 +425,7 @@ function gerarRelatorio() {
         folgasInfo.push({ tipo: 'de', label: 'DE' });
       }
       
-      if (dia.diaSemana === colab.folgaFixa) {
+      if (Array.isArray(colab.folgas) && colab.folgas.map(Number).includes(dia.numero)) {
         folgasInfo.push({ tipo: 'f', label: 'F' });
       }
       
