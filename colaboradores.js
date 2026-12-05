@@ -61,7 +61,6 @@ function obterConfiguracoesMesAtual() {
 const configMes = obterConfiguracoesMesAtual();
 const mesConfig = configMes.mesConfig;
 const periodo = configMes.periodo;
-
 const intermediariosPadrao = [];
 const jovensAprendizesPadrao = [];
 let colaboradoresPadrao = [
@@ -91,6 +90,70 @@ let liderancaPadrao = [
   { nome: 'VANESSA', cargo: 'Coordenadora', turno: '08:00-16:20', folga: 'quarta', folgasExtras: [], folgaDominical: [], ferias: [], aniversario: { mes: 'outubro', dia: 22 } },
   { nome: 'RAYRA', cargo: 'Coordenadora', turno: '15:00-23:20', folga: 'quinta', folgasExtras: [], folgaDominical: [], ferias: [], aniversario: { mes: 'novembro', dia: 5 } }
 ];
+
+const folgasMesReferencia = `${configMes.ano}-${String(configMes.numeroMes).padStart(2, '0')}`;
+
+function chaveMesDoPeriodo(valor) {
+    const inicio = String(valor || '').match(/^(?:\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    return inicio ? `${inicio[2]}-${String(inicio[1]).padStart(2, '0')}` : null;
+}
+
+function diasDaSemanaNoMes(diaSemanaLegado) {
+    if (!diaSemanaLegado) return [];
+    const normalizar = valor => String(valor || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    const alvo = normalizar(diaSemanaLegado);
+    const [ , diaSemanaInicial, ultimoDia] = mesConfig;
+    const indiceInicial = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"]
+        .findIndex(dia => normalizar(dia) === normalizar(diaSemanaInicial));
+    const indiceAlvo = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"]
+        .findIndex(dia => normalizar(dia) === alvo);
+    if (indiceInicial < 0 || indiceAlvo < 0) return [];
+    // Domingos continuam sendo definidos pelo campo próprio (domingos/folgaDominical).
+    if (indiceAlvo === 0) return [];
+
+    const dias = [];
+    for (let numero = 1; numero <= ultimoDia; numero++) {
+        if ((indiceInicial + numero - 1) % 7 === indiceAlvo) dias.push(numero);
+    }
+    return dias;
+}
+
+function normalizarFolgasDoMes(colaboradores, lideranca, mesSalvo, periodoSalvo) {
+    const chaveSalva = mesSalvo || chaveMesDoPeriodo(periodoSalvo);
+    const mesmosMes = !chaveSalva || chaveSalva === folgasMesReferencia;
+    const ultimoDia = mesConfig[2];
+    const preparar = (registro, campoLegado) => {
+        const atualizado = { ...registro };
+        if (Array.isArray(registro.folgas)) {
+            atualizado.folgas = mesmosMes
+                ? [...new Set(registro.folgas.map(Number).filter(dia => Number.isInteger(dia) && dia >= 1 && dia <= ultimoDia && new Date(Date.UTC(configMes.ano, configMes.numeroMes - 1, dia)).getUTCDay() !== 0))].sort((a, b) => a - b)
+                : [];
+        } else {
+            atualizado.folgas = diasDaSemanaNoMes(registro[campoLegado]);
+        }
+        delete atualizado.folgaFixa;
+        delete atualizado.folga;
+        return atualizado;
+    };
+
+    return {
+        colaboradores: (colaboradores || []).map(registro => preparar(registro, 'folgaFixa')),
+        lideranca: (lideranca || []).map(registro => preparar(registro, 'folga')),
+        folgasMes: folgasMesReferencia
+    };
+}
+
+// Migra os padrões locais para a estrutura mensal antes de qualquer tela consumi-los.
+{
+    const padroesNormalizados = normalizarFolgasDoMes(colaboradoresPadrao, liderancaPadrao, folgasMesReferencia, periodo);
+    colaboradoresPadrao = padroesNormalizados.colaboradores;
+    liderancaPadrao = padroesNormalizados.lideranca;
+}
+
+// Disponibiliza a mesma referência mensal (inclusive a regra dos 3 dias) para as telas.
+window.configuracaoMesEscala = configMes;
+window.obterConfiguracoesMesAtual = obterConfiguracoesMesAtual;
+
 
 var metasLunchPadrao = { 'segunda': 5, 'terça': 5, 'quarta': 5, 'quinta': 6, 'sexta': 7, 'sábado': 7, 'domingo': 5 };
 var metasDinnerPadrao = { 'segunda': 11, 'terça': 12, 'quarta': 12, 'quinta': 12, 'sexta': 13, 'sábado': 15, 'domingo': 11 };
@@ -134,6 +197,7 @@ window.dadosEscala = {
     metasLunch: { ...metasLunchPadrao },
     metasDinner: { ...metasDinnerPadrao },
     historicoFuncionariosMes: { ...historicoFuncionariosMesPadrao },
+    folgasMes: folgasMesReferencia,
     dadosCarregados: false,
     origemDados: 'padrao'
 };
@@ -167,7 +231,8 @@ async function carregarDadosFirebase() {
             const data = docSnap.data();
             return {
                 mesConfig: mesConfig,
-                periodo: periodo,
+                periodo: data.periodo ?? periodo,
+                folgasMes: data.folgasMes ?? null,
                 intermediarios: data.intermediarios ?? null,
                 jovensAprendizes: data.jovensAprendizes ?? null,
                 colaboradores: data.colaboradores ?? null,
@@ -200,6 +265,7 @@ async function criarDadosLojaFirestore() {
         await setDoc(doc(firestore, colecao, docId), {
             mesConfig,
             periodo: periodoGerado,
+            folgasMes: folgasMesReferencia,
             intermediarios: intermediariosPadrao,
             jovensAprendizes: jovensAprendizesPadrao,
             colaboradores: colaboradoresPadrao,
@@ -233,15 +299,22 @@ async function inicializarDadosEscala() {
         const novosIntermediarios = colaboradores
             .filter(c => c.intermediario === true)
             .map(c => c.nome);
+        const folgasNormalizadas = normalizarFolgasDoMes(
+            colaboradores,
+            resultado.lideranca ?? JSON.parse(JSON.stringify(liderancaPadrao)),
+            resultado.folgasMes,
+            resultado.periodo
+        );
 
         window.dadosEscala = {
             mesConfig: mesConfig,
             periodo: periodoGerado,
+            folgasMes: folgasNormalizadas.folgasMes,
             // Prioriza os arrays calculados a partir das flags dos colaboradores
             intermediarios: novosIntermediarios.length > 0 ? novosIntermediarios : (resultado.intermediarios ?? [...intermediariosPadrao]),
             jovensAprendizes: novosJovens.length > 0 ? novosJovens : (resultado.jovensAprendizes ?? [...jovensAprendizesPadrao]),
-            colaboradores: colaboradores,
-            lideranca: resultado.lideranca ?? JSON.parse(JSON.stringify(liderancaPadrao)),
+            colaboradores: folgasNormalizadas.colaboradores,
+            lideranca: folgasNormalizadas.lideranca,
             metasLunch: resultado.metasLunch ?? { ...metasLunchPadrao },
             metasDinner: resultado.metasDinner ?? { ...metasDinnerPadrao },
             historicoFuncionariosMes: resultado.historicoFuncionariosMes ?? { ...historicoFuncionariosMesPadrao },
