@@ -351,6 +351,7 @@ function initEscalaLideranca() {
         return;
     }
 function msconfig() {
+    if (typeof window.obterConfiguracoesMesAtual === 'function') return window.obterConfiguracoesMesAtual();
     const ping = new Date();
     ping.setHours(ping.getHours() - 3);
 
@@ -454,7 +455,7 @@ function msconfig() {
     }
 
     function gerarEscalaDia(colaborador, dia) {
-      const folga = colaborador.folga || colaborador.folgaFixa || '';
+      const folgasDoMes = listaDeDias(colaborador.folgas);
       const folgasExtras = listaDeDias(colaborador.folgasExtras || colaborador.descansoExtra);
       const folgaDominical = listaDeDias(colaborador.folgaDominical || colaborador.domingos);
       const ferias = intervaloValido(colaborador.ferias);
@@ -463,7 +464,7 @@ function msconfig() {
       if (folgaDominical.includes(dia.numero)) return 'FO';
       if (ferias && dia.numero >= ferias[0] && dia.numero <= ferias[1]) return 'FER';
       if (folgasExtras.includes(dia.numero)) return 'DE';
-      if (normalizarTexto(dia.diaSemana) === normalizarTexto(folga)) return 'FO';
+      if (folgasDoMes.includes(dia.numero)) return 'FO';
       return turno;
     }
 
